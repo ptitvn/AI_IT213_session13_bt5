@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: autonomous-logistics-incident-responder
+
+  datasource:
+    # Postgres dùng để đối soát COD / trạng thái đơn hàng (được bọc qua Postgres MCP Server)
+    url: jdbc:postgresql://localhost:5432/rikkei_logistics
+    username: ${DB_USERNAME:rikkei_audit}
+    password: ${DB_PASSWORD:changeme}
+    driver-class-name: org.postgresql.Driver
+
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        options:
+          model: gpt-4o-mini
+          temperature: 0.1
+    mcp:
+      client:
+        enabled: true
+        servers:
+          postgres-audit-server:
+            command: npx
+            args: ["-y", "@modelcontextprotocol/server-postgres", "${spring.datasource.url}"]
+          filesystem-archive-server:
+            command: npx
+            args: ["-y", "@modelcontextprotocol/server-filesystem", "/var/rikkei/incident-archive"]
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: ${LANGFUSE_OTLP_ENDPOINT:https://cloud.langfuse.com/api/public/otel/v1/traces}
+      headers:
+        Authorization: Basic ${LANGFUSE_BASIC_AUTH_TOKEN:}
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+
+rikkei:
+  incident:
+    archive-dir: /var/rikkei/incident-archive
+    late-order-critical-threshold: 5
+    cod-failure-critical-threshold-vnd: 10000000
+    late-order-medium-threshold: 2
