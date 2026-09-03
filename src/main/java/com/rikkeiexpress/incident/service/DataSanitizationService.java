@@ -39,6 +39,10 @@ public class DataSanitizationService {
         this.observationRegistry = observationRegistry;
     }
 
+
+
+
+
     public SanitizedIncidentLog sanitize(RawIncidentLog rawLog) {
         return Observation.createNotStarted("incident.sanitization", observationRegistry)
                 .lowCardinalityKeyValue("stage", "sanitization")
